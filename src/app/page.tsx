@@ -1,7 +1,8 @@
 import { supabase } from '@/lib/supabase';
 import { logout } from './actions';
 
-const rp = (n: number) => `${n < 0 ? '-' : ''}Rp${Math.abs(n).toLocaleString('id-ID')}`;
+import { rp } from '@/lib/rp';
+import { BottomNav } from '@/components/BottomNav';
 const card = 'rounded-lg border border-light-outline-variant dark:border-dark-outline-variant p-gutter-xl';
 
 export default async function Dashboard() {
@@ -22,7 +23,7 @@ export default async function Dashboard() {
   const active = wallets.data!.filter((w) => !w.archived_at);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-[390px] flex-col gap-section px-page-margin py-6">
+    <main className="mx-auto flex min-h-screen max-w-[390px] flex-col gap-section px-page-margin pt-6 pb-28">
       <header className="flex items-center justify-between">
         <div>
           <p className="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Halo,</p>
@@ -59,6 +60,7 @@ export default async function Dashboard() {
           </p>
         ))}
       </section>
+      <BottomNav active="/" />
     </main>
   );
 }
