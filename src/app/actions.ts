@@ -50,3 +50,21 @@ export async function saveEntry(input: unknown): Promise<string> {
     : await db.rpc('create_entry', { p_type: e.kind, p_wallet: e.wallet, p_category: e.category, ...common });
   return error ? 'Transaksi belum tersimpan. Coba lagi.' : '';
 }
+
+export async function guest() {
+  const { error } = await (await supabase()).auth.signInAnonymously();
+  redirect(error ? '/login?s=tamu' : '/');
+}
+export async function linkEmail(form: FormData) {
+  const p = z.email().safeParse(form.get('email'));
+  if (!p.success) redirect('/pengaturan?s=gagal');
+  const origin = (await headers()).get('origin') ?? '';
+  const { error } = await (await supabase()).auth.updateUser({ email: p.data }, { emailRedirectTo: `${origin}/auth/callback` });
+  redirect(error ? '/pengaturan?s=gagal' : '/pengaturan?s=email');
+}
+export async function setPassword(form: FormData) {
+  const p = z.string().min(8).max(72).safeParse(form.get('password'));
+  if (!p.success) redirect('/pengaturan?s=gagal');
+  const { error } = await (await supabase()).auth.updateUser({ password: p.data });
+  redirect(error ? '/pengaturan?s=gagal' : '/pengaturan?s=sandi');
+}

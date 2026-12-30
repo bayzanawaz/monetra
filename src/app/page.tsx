@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { logout } from './actions';
+import Link from 'next/link';
 
 import { rp } from '@/lib/rp';
 import { BottomNav } from '@/components/BottomNav';
@@ -29,7 +29,7 @@ export default async function Dashboard() {
           <p className="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Halo,</p>
           <h1 className="font-headline text-title-lg">{name}</h1>
         </div>
-        <form action={logout}><button aria-label="Keluar" className="h-11 w-11"><span className="material-symbols-outlined" aria-hidden="true">logout</span></button></form>
+        <Link href="/pengaturan" aria-label="Pengaturan" className="flex h-11 w-11 items-center justify-center"><span className="material-symbols-outlined" aria-hidden="true">settings</span></Link>
       </header>
 
       <section className="flex flex-col gap-gutter-md rounded-lg bg-light-primary-container p-gutter-xl text-light-on-primary dark:bg-dark-surface-container-high dark:text-dark-on-surface">
