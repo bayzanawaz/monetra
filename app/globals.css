@@ -142,3 +142,6 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Fonts are bundled with the app, so the build needs no Google Fonts download. */
+:root { --font-plus-jakarta-sans: 'Plus Jakarta Sans Variable'; --font-red-hat-mono: 'Red Hat Mono Variable'; }

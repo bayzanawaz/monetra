@@ -10,8 +10,12 @@
     "clean": "next clean"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.2",
+    "@fontsource-variable/red-hat-mono": "^6.0.1",
     "@google/genai": "^2.4.0",
     "@hookform/resolvers": "^5.2.1",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
     "autoprefixer": "^10.4.21",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -23,8 +27,6 @@
     "react-dom": "^19.2.1",
     "recharts": "^3.11.3",
     "tailwind-merge": "^3.3.1",
-    "@supabase/ssr": "0.12.7",
-    "@supabase/supabase-js": "2.121.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
