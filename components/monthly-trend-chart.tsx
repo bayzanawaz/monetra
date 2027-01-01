@@ -58,7 +58,7 @@ export function MonthlyTrendChart({
               return (
                 <div className="rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 shadow-lg text-xs">
                   <p className="font-semibold text-light-on-surface dark:text-dark-on-surface mb-1">
-                    {label} 2026
+                    {label}
                   </p>
                   <p className="tabular-nums text-light-income dark:text-dark-income">
                     Masuk: {formatRupiah(inc, masked)}

@@ -12,12 +12,7 @@ import {
   Plus,
 } from 'lucide-react';
 import { useFinance } from '@/components/finance-provider';
-import {
-  AVAILABLE_MONTHS,
-  formatFullDateLabel,
-  formatSignedRupiah,
-  getMonthKey,
-} from '@/lib/format';
+import { AVAILABLE_MONTHS, formatFullDateLabel, formatSignedRupiah, getMonthKey, currentMonthKey, getCurrentIsoDate, formatShortDateId } from '@/lib/format';
 import { AppIcon } from '@/lib/icons';
 import { Transaction, TransactionType } from '@/lib/types';
 import { ModalSheet } from '@/components/modal-sheet';
@@ -31,7 +26,7 @@ function TransactionsContent() {
 
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | TransactionType>('all');
-  const [monthFilter, setMonthFilter] = useState<string>('2026-12');
+  const [monthFilter, setMonthFilter] = useState<string>(currentMonthKey());
   const [walletFilter, setWalletFilter] = useState<string>(initialWalletId);
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -79,8 +74,8 @@ function TransactionsContent() {
       });
   }, [state.transactions, monthFilter, typeFilter, walletFilter, query, walletMap]);
 
-  const todayTxs = filteredTransactions.filter((t) => t.date === '2026-12-28');
-  const earlierTxs = filteredTransactions.filter((t) => t.date !== '2026-12-28');
+  const todayTxs = filteredTransactions.filter((t) => t.date === getCurrentIsoDate());
+  const earlierTxs = filteredTransactions.filter((t) => t.date !== getCurrentIsoDate());
 
   const getSubtitle = (tx: Transaction) => {
     if (tx.type === 'transfer') {
@@ -217,7 +212,7 @@ function TransactionsContent() {
           {todayTxs.length > 0 && (
             <section aria-label="Transaksi Hari Ini" className="flex flex-col gap-2">
               <h2 className="text-xs font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Hari Ini · 28 Des
+                Hari Ini · {formatShortDateId(getCurrentIsoDate())}
               </h2>
               <TransactionList
                 items={todayTxs}

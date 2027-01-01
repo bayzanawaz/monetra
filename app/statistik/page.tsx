@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useFinance } from '@/components/finance-provider';
-import { formatRupiah, getMonthKey } from '@/lib/format';
+import { formatRupiah, getMonthKey, currentMonthKey, lastMonths } from '@/lib/format';
 import { MonthlyTrendChart, MonthlyTrendPoint } from '@/components/monthly-trend-chart';
 
 const BAR_COLORS = [
@@ -20,7 +20,7 @@ export default function AnalyticsPage() {
 
   const activeTxs = useMemo(() => {
     if (period === 'month') {
-      return state.transactions.filter((t) => getMonthKey(t.date) === '2026-12');
+      return state.transactions.filter((t) => getMonthKey(t.date) === currentMonthKey());
     }
     return state.transactions;
   }, [state.transactions, period]);
@@ -44,14 +44,7 @@ export default function AnalyticsPage() {
   }, [activeTxs]);
 
   const monthlyTrend = useMemo<MonthlyTrendPoint[]>(() => {
-    const months = [
-      { key: '2026-07', month: 'Jul' },
-      { key: '2026-08', month: 'Agu' },
-      { key: '2026-09', month: 'Sep' },
-      { key: '2026-10', month: 'Okt' },
-      { key: '2026-11', month: 'Nov' },
-      { key: '2026-12', month: 'Des' },
-    ];
+    const months = lastMonths(6).map((m) => ({ key: m.key, month: m.label }));
     return months.map((m) => {
       let income = 0;
       let expense = 0;

@@ -20,14 +20,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useFinance } from '@/components/finance-provider';
-import {
-  AVAILABLE_MONTHS,
-  formatCompactRupiah,
-  formatRupiah,
-  getGreetingId,
-  getInitials,
-  getMonthKey,
-} from '@/lib/format';
+import { AVAILABLE_MONTHS, formatCompactRupiah, formatRupiah, getGreetingId, getInitials, getMonthKey, currentMonthKey, daysAgo, toIsoDate, lastMonths } from '@/lib/format';
 import { AppIcon } from '@/lib/icons';
 import { CashflowChart, CashflowPoint } from '@/components/cashflow-chart';
 
@@ -46,11 +39,11 @@ export default function DashboardPage() {
     totalAssets,
   } = useFinance();
 
-  const [selectedMonth, setSelectedMonth] = useState('2026-12');
+  const [selectedMonth, setSelectedMonth] = useState(currentMonthKey());
   const [chartRange, setChartRange] = useState<ChartRange>('7h');
 
   const selectedMonthLabel =
-    AVAILABLE_MONTHS.find((m) => m.key === selectedMonth)?.label || 'Des 2026';
+    AVAILABLE_MONTHS.find((m) => m.key === selectedMonth)?.label || selectedMonth;
 
   const monthTotals = useMemo(() => {
     let income = 0;
@@ -65,16 +58,12 @@ export default function DashboardPage() {
 
   const chartData = useMemo<CashflowPoint[]>(() => {
     if (chartRange === '7h') {
-      const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-      const buckets = days.map((label) => ({ label, income: 0, expense: 0 }));
-      for (const tx of state.transactions) {
-        if (getMonthKey(tx.date) !== selectedMonth) continue;
-        const dayNum = parseInt(tx.date.slice(8, 10), 10) || 1;
-        const idx = (dayNum - 1) % 7;
-        if (tx.type === 'income') buckets[idx].income += tx.amount;
-        if (tx.type === 'expense') buckets[idx].expense += tx.amount;
-      }
-      return buckets;
+      return [6, 5, 4, 3, 2, 1, 0].map((n) => {
+        const d = daysAgo(n);
+        const date = toIsoDate(d);
+        const sum = (type: string) => state.transactions.reduce((s, t) => (t.date === date && t.type === type ? s + t.amount : s), 0);
+        return { label: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][d.getDay()], income: sum('income'), expense: sum('expense') };
+      });
     }
     if (chartRange === '1b') {
       const monthTxs = state.transactions.filter(
@@ -95,14 +84,7 @@ export default function DashboardPage() {
       return weeks;
     }
     // 12b: Build yearly overview anchored with real Jul-Des totals
-    const months = [
-      { key: '2026-07', label: 'Jul' },
-      { key: '2026-08', label: 'Agu' },
-      { key: '2026-09', label: 'Sep' },
-      { key: '2026-10', label: 'Okt' },
-      { key: '2026-11', label: 'Nov' },
-      { key: '2026-12', label: 'Des' },
-    ];
+    const months = lastMonths(12);
     return months.map((m) => {
       let income = 0;
       let expense = 0;
@@ -116,7 +98,7 @@ export default function DashboardPage() {
   }, [chartRange, selectedMonth, state.transactions]);
 
   const displayedSurplus = useMemo(() => {
-    if (chartRange === '12b') {
+    if (chartRange !== '1b') {
       return chartData.reduce((acc, p) => acc + (p.income - p.expense), 0);
     }
     return monthTotals.surplus;
@@ -465,6 +447,8 @@ export default function DashboardPage() {
                       ? `•••• ${wallet.lastDigits}`
                       : wallet.type === 'cash'
                       ? 'Fisik'
+                      : wallet.type === 'bank'
+                      ? 'Bank'
                       : 'E-Wallet'}
                   </span>
                 </div>

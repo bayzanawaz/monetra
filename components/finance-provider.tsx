@@ -974,7 +974,7 @@ export function FinanceProvider({ children }: { children: React.ReactNode }) {
     resetDemoData: () => { unsupported(); },
   };
 
-  return <FinanceContext.Provider value={remote}>{children}</FinanceContext.Provider>;
+  return <FinanceContext.Provider value={remote}>{hydrated ? children : <p className="p-8 text-center text-sm">Memuat…</p>}</FinanceContext.Provider>;
 }
 
 export function useFinance() {

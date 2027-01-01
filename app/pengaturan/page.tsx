@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { useFinance } from '@/components/finance-provider';
 import { ModalSheet } from '@/components/modal-sheet';
-import { getInitials } from '@/lib/format';
+import { getInitials, getCurrentIsoDate } from '@/lib/format';
 import { SecuritySettings } from '@/lib/types';
 
 export default function PengaturanPage() {
@@ -147,7 +147,7 @@ export default function PengaturanPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `monetra-backup-2026-12-28.json`;
+    link.download = `monetra-backup-${getCurrentIsoDate()}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();

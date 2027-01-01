@@ -51,14 +51,16 @@ export const MONTH_LABELS_ID = [
   'Des',
 ];
 
-export const AVAILABLE_MONTHS = [
-  { key: '2026-12', label: 'Des 2026' },
-  { key: '2026-11', label: 'Nov 2026' },
-  { key: '2026-10', label: 'Okt 2026' },
-  { key: '2026-09', label: 'Sep 2026' },
-  { key: '2026-08', label: 'Agu 2026' },
-  { key: '2026-07', label: 'Jul 2026' },
-];
+const pad = (n: number) => String(n).padStart(2, '0');
+export const toIsoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+export const lastMonths = (count: number) => Array.from({ length: count }, (_, i) => {
+  const now = new Date();
+  const d = new Date(now.getFullYear(), now.getMonth() - (count - 1 - i), 1);
+  return { key: toIsoDate(d).slice(0, 7), label: MONTH_LABELS_ID[d.getMonth()], year: d.getFullYear() };
+});
+export const currentMonthKey = () => toIsoDate(new Date()).slice(0, 7);
+export const AVAILABLE_MONTHS = lastMonths(12).reverse().map((m) => ({ key: m.key, label: `${m.label} ${m.year}` }));
 
 export function formatShortDateId(isoDate: string): string {
   const parts = isoDate.split('-');
@@ -70,9 +72,10 @@ export function formatShortDateId(isoDate: string): string {
 }
 
 export function formatFullDateLabel(isoDate: string): string {
-  if (isoDate === '2026-12-28') return 'Hari ini, 28 Des';
-  if (isoDate === '2026-12-27') return 'Kemarin, 27 Des';
-  return formatShortDateId(isoDate);
+  const short = formatShortDateId(isoDate);
+  if (isoDate === getCurrentIsoDate()) return `Hari ini, ${short}`;
+  if (isoDate === toIsoDate(daysAgo(1))) return `Kemarin, ${short}`;
+  return short;
 }
 
 export function getMonthKey(isoDate: string): string {
@@ -88,7 +91,7 @@ export function getGreetingId(): string {
 }
 
 export function getCurrentIsoDate(): string {
-  return '2026-12-28';
+  return toIsoDate(new Date());
 }
 
 export function getCurrentTime(): string {
